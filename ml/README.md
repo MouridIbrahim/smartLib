@@ -28,7 +28,7 @@ Spring Boot can send JSON to `POST http://ml-service:8000/predict` on the shared
 
 From this directory, run `docker build -t smartlib-ml .` and `docker run --rm -p 8000:8000 smartlib-ml`. The Dockerfile copies the app and fitted pipeline and starts Uvicorn on all interfaces at port 8000. In the root Compose file the team should use service name `ml-service` and build context `./ml`. Inference needs no dataset, mounted volume, or environment variables.
 
-The proposed backend contract uses a one-second connect timeout and three-second response timeout. The Spring Boot owner should confirm these budgets, forward the prediction to React, and handle timeout or HTTP 503 by keeping manual cataloguing available. The current checkout contains scaffolding for both callers and an empty Compose file. Container startup and the end-to-end application flow remain unverified.
+The proposed backend contract uses a one-second connect timeout and three-second response timeout. The Spring Boot owner should confirm these budgets, forward the prediction to React, and handle timeout or HTTP 503 by keeping manual cataloguing available. The current checkout contains scaffolding for both callers and an empty Compose file. Docker Desktop successfully built and ran the image. The container reported healthy, and the published port served the prediction example above. End-to-end verification still requires the backend and frontend.
 
 ## Reproduce training and evaluation
 
