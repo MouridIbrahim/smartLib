@@ -30,8 +30,12 @@ def test_invalid_input(client, payload):
     assert client.post("/predict", json=payload).status_code == 422
 
 
-def test_missing_model(tmp_path):
-    with TestClient(create_app(tmp_path / "missing.joblib")) as client:
+@pytest.mark.parametrize("existing_artifact", [False, True], ids=["missing", "wrong-object"])
+def test_unavailable_model(tmp_path, existing_artifact):
+    path = tmp_path / "model.joblib"
+    if existing_artifact:
+        joblib.dump({}, path)
+    with TestClient(create_app(path)) as client:
         health = client.get("/health")
         assert health.status_code == 503
         assert health.json()["model_loaded"] is False
