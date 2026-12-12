@@ -27,7 +27,10 @@ def create_app(model_path: Path = MODEL) -> FastAPI:
     @asynccontextmanager
     async def lifespan(service):
         try:
-            service.state.model = joblib.load(model_path)
+            model = joblib.load(model_path)
+            # Exercise the fitted vectorizer and classifier before declaring readiness.
+            model.predict_proba(["startup readiness check"])
+            service.state.model = model
         except Exception:
             logging.getLogger(__name__).exception("Genre model could not be loaded")
             service.state.model = None
