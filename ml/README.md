@@ -30,6 +30,17 @@ From this directory, run `docker build -t smartlib-ml .` and `docker run --rm -p
 
 The proposed backend contract uses a one-second connect timeout and three-second response timeout. The Spring Boot owner should confirm these budgets, forward the prediction to React, and handle timeout or HTTP 503 by keeping manual cataloguing available. The current checkout contains scaffolding for both callers and an empty Compose file. Docker Desktop successfully built and ran the image. The container reported healthy, and the published port served the prediction example above. End-to-end verification still requires the backend and frontend.
 
+### Test the backend URL from a second container
+
+From the `ml` directory run the isolated network test using Docker Compose:
+
+```powershell
+docker compose -p smartlib-network-test -f tests/compose.yaml up --build --exit-code-from client
+docker compose -p smartlib-network-test -f tests/compose.yaml down
+```
+
+The client resolves `ml-service` by name and checks readiness, a real prediction, and HTTP 422 for an incomplete request. A second instance starts with an empty model directory so the client can check both HTTP 503 responses. The test uses its own network and publishes no host ports.
+
 ## Reproduce training and evaluation
 
 The trainer verifies the SHA-256 of the original TSV before reading it. From this directory, use the same virtual environment as above.
