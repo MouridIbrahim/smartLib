@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificationExecutor<Book> {
@@ -18,6 +19,9 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
     Optional<Book> findByIdForUpdate(@Param("id") Long id);
 
     long countByArchivedFalse();
+
+    @Query("select distinct b.genre from Book b where b.archived = false and b.genre is not null order by b.genre")
+    List<String> findDistinctGenres();
 
     @Query("select coalesce(sum(b.availableCopies), 0) from Book b where b.archived = false")
     long sumAvailableCopies();

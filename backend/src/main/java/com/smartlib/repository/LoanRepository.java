@@ -36,6 +36,8 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
 
     boolean existsByBookId(Long bookId);
 
+    boolean existsByBookIdAndStatus(Long bookId, LoanStatus status);
+
     boolean existsByUserIdAndBookIdAndStatus(Long userId, Long bookId, LoanStatus status);
 
     long countByStatus(LoanStatus status);
