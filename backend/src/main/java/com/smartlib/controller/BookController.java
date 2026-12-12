@@ -4,8 +4,11 @@ import com.smartlib.dto.book.BookRequest;
 import com.smartlib.dto.book.BookResponse;
 import com.smartlib.dto.book.BookSearchCriteria;
 import com.smartlib.dto.common.PageResponse;
+import com.smartlib.dto.ml.GenrePredictionRequest;
+import com.smartlib.dto.ml.GenrePredictionResponse;
 import com.smartlib.security.UserPrincipal;
 import com.smartlib.service.BookService;
+import com.smartlib.service.GenrePredictionService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -33,9 +36,11 @@ import java.util.Map;
 public class BookController {
 
     private final BookService bookService;
+    private final GenrePredictionService genrePredictionService;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, GenrePredictionService genrePredictionService) {
         this.bookService = bookService;
+        this.genrePredictionService = genrePredictionService;
     }
 
     @GetMapping
@@ -51,6 +56,15 @@ public class BookController {
         boolean admin = principal != null && principal.isAdmin();
         var criteria = new BookSearchCriteria(q, title, author, genre, available, admin && includeArchived);
         return bookService.search(criteria, pageable);
+    }
+
+    /**
+     * Suggests a genre from the ML service (ADMIN). 503 when the service is down or slow: the admin
+     * then types the genre manually. The suggestion is not saved; send it as predictedGenre on create.
+     */
+    @PostMapping("/predict-genre")
+    public GenrePredictionResponse predictGenre(@Valid @RequestBody GenrePredictionRequest request) {
+        return genrePredictionService.predict(request);
     }
 
     @GetMapping("/genres")
