@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -78,6 +79,11 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class})
     ResponseEntity<ApiError> handleUnreadable(Exception ex, HttpServletRequest req) {
         return build(HttpStatus.BAD_REQUEST, "Malformed request", req, List.of());
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    ResponseEntity<ApiError> handleBadSort(PropertyReferenceException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Unknown sort property: " + ex.getPropertyName(), req, List.of());
     }
 
     @ExceptionHandler(BadCredentialsException.class)
