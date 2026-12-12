@@ -20,6 +20,8 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
 
     long countByArchivedFalse();
 
+    long countByArchivedFalseAndAvailableCopiesGreaterThan(int copies);
+
     @Query("select distinct b.genre from Book b where b.archived = false and b.genre is not null order by b.genre")
     List<String> findDistinctGenres();
 
