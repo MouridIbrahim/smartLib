@@ -34,6 +34,7 @@ export interface Book {
   publicationYear?: number
   genre?: string
   predictedGenre?: string
+  predictedGenreConfidence?: number
   totalCopies: number
   availableCopies: number
   available: boolean
@@ -50,6 +51,7 @@ export interface BookRequest {
   publicationYear?: number
   genre?: string
   predictedGenre?: string
+  predictedGenreConfidence?: number
   totalCopies: number
   availableCopies?: number
 }

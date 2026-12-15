@@ -78,6 +78,8 @@ a { color: inherit; text-decoration: none; }
 .book-card-body { padding: 15px; }
 .book-card h3 { height: 42px; margin: 0 0 4px; overflow: hidden; font-family: Georgia, serif; color: var(--navy-dark); font-size: 17px; }
 .book-card p { margin: 0 0 15px; color: var(--muted); font-size: 13px; }
+.book-prediction { display: flex; flex-direction: column; gap: 3px; margin: -5px 0 14px; color: #536477; font-size: 12px; }
+.book-prediction small { color: var(--muted); }
 .book-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 .book-card-meta a { display: flex; align-items: center; gap: 4px; color: #38618a; font-weight: 800; }
 .availability.available { color: var(--green); }.availability.unavailable { color: var(--red); }

@@ -24,6 +24,7 @@ erDiagram
         int publication_year
         varchar(100) genre "final genre"
         varchar(100) predicted_genre "ML suggestion"
+        double predicted_genre_confidence "ML score, nullable and uncalibrated"
         int total_copies
         int available_copies
         boolean archived

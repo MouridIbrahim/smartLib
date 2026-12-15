@@ -63,6 +63,35 @@ class BookIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void savedPredictionConfidenceIsVisibleToReaders() throws Exception {
+        Map<String, Object> body = validBook();
+        body.put("predictedGenreConfidence", 0.87);
+
+        String response = mvc.perform(post("/api/v1/books").header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(toJson(body)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.predictedGenreConfidence").value(0.87))
+                .andReturn().getResponse().getContentAsString();
+        long bookId = parse(response).get("id").asLong();
+
+        mvc.perform(get("/api/v1/books/" + bookId).header("Authorization", userToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.predictedGenre").value("Fantasy"))
+                .andExpect(jsonPath("$.predictedGenreConfidence").value(0.87));
+    }
+
+    @Test
+    void createRejectsPredictionConfidenceOutsideModelRange() throws Exception {
+        Map<String, Object> body = validBook();
+        body.put("predictedGenreConfidence", 1.01);
+
+        mvc.perform(post("/api/v1/books").header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(toJson(body)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.length()").value(1));
+    }
+
+    @Test
     void createRequiresAdmin() throws Exception {
         mvc.perform(post("/api/v1/books").header("Authorization", userToken)
                         .contentType(MediaType.APPLICATION_JSON).content(toJson(validBook())))

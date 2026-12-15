@@ -13,6 +13,7 @@ public record BookResponse(
         Integer publicationYear,
         String genre,
         String predictedGenre,
+        Double predictedGenreConfidence,
         int totalCopies,
         int availableCopies,
         boolean available,
@@ -23,7 +24,7 @@ public record BookResponse(
 
     public static BookResponse from(Book b) {
         return new BookResponse(b.getId(), b.getTitle(), b.getAuthor(), b.getDescription(), b.getIsbn(),
-                b.getPublicationYear(), b.getGenre(), b.getPredictedGenre(), b.getTotalCopies(),
+                b.getPublicationYear(), b.getGenre(), b.getPredictedGenre(), b.getPredictedGenreConfidence(), b.getTotalCopies(),
                 b.getAvailableCopies(), b.getAvailableCopies() > 0, b.isArchived(), b.getCreatedAt(),
                 b.getUpdatedAt());
     }

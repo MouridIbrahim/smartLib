@@ -48,6 +48,9 @@ public class Book {
     @Column(name = "predicted_genre", length = 100)
     private String predictedGenre;
 
+    @Column(name = "predicted_genre_confidence")
+    private Double predictedGenreConfidence;
+
     @Column(name = "total_copies", nullable = false)
     private int totalCopies;
 
@@ -159,6 +162,14 @@ public class Book {
 
     public void setPredictedGenre(String predictedGenre) {
         this.predictedGenre = predictedGenre;
+    }
+
+    public Double getPredictedGenreConfidence() {
+        return predictedGenreConfidence;
+    }
+
+    public void setPredictedGenreConfidence(Double predictedGenreConfidence) {
+        this.predictedGenreConfidence = predictedGenreConfidence;
     }
 
     public int getTotalCopies() {

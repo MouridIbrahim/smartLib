@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, Library } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Library, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { booksApi } from '../api/booksApi'
@@ -54,6 +54,15 @@ export default function BookDetailsPage() {
             {book.publicationYear && <div><small>Published</small><strong>{book.publicationYear}</strong></div>}
             {book.isbn && <div><small>ISBN</small><strong>{book.isbn}</strong></div>}
           </div>
+          {book.predictedGenre && book.predictedGenreConfidence != null && (
+            <div className="prediction-result">
+              <Sparkles size={18} />
+              <span>
+                <strong>Model prediction: {book.predictedGenre}</strong>
+                <small>{Math.round(book.predictedGenreConfidence * 100)}% confidence (not calibrated)</small>
+              </span>
+            </div>
+          )}
           <p className="description">{book.description || 'No description has been added for this book.'}</p>
           <div className="detail-actions">
             <StatusBadge status={book.available ? 'Available' : 'Unavailable'} />

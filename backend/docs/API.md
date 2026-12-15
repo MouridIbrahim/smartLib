@@ -111,7 +111,7 @@ The default sort is `title,asc`. Each item is a Book:
 {
   "id": 1, "title": "The Hobbit", "author": "J. R. R. Tolkien",
   "description": "A hobbit goes on an adventure.", "isbn": "9780306406157", "publicationYear": 1937,
-  "genre": "Fantasy", "predictedGenre": "Fantasy",
+  "genre": "Fantasy", "predictedGenre": "Fantasy", "predictedGenreConfidence": 0.87,
   "totalCopies": 3, "availableCopies": 2, "available": true, "archived": false,
   "createdAt": "2026-12-13T10:00:00Z", "updatedAt": "2026-12-13T10:05:00Z"
 }
@@ -132,7 +132,7 @@ Distinct genres of the books in the catalogue, sorted, for example `["Fantasy", 
   "title": "The Hobbit", "author": "J. R. R. Tolkien",
   "description": "A hobbit goes on an adventure.",
   "isbn": "978-0-306-40615-7", "publicationYear": 1937,
-  "genre": "Fantasy", "predictedGenre": "Fantasy",
+  "genre": "Fantasy", "predictedGenre": "Fantasy", "predictedGenreConfidence": 0.87,
   "totalCopies": 3, "availableCopies": 3
 }
 ```
@@ -141,7 +141,7 @@ Distinct genres of the books in the catalogue, sorted, for example `["Fantasy", 
 - `totalCopies` is required and must be 0 or more.
 - `availableCopies` is optional and defaults to `totalCopies`. It must not exceed `totalCopies`.
 - `isbn` is optional. When given, it must be a valid ISBN-10 or ISBN-13; it is stored without hyphens.
-- `genre` is the final genre the admin chose. `predictedGenre` is the ML suggestion, kept for reference.
+- `genre` is the final genre the admin chose. `predictedGenre` and `predictedGenreConfidence` are the ML suggestion and its score, kept for reference and shown in the catalogue.
 
 ### PUT /books/{id}: ADMIN → 200
 
@@ -171,7 +171,7 @@ Both fields are required: title up to 512 characters, description up to 100,000.
 { "predictedGenre": "Science Fiction", "confidence": 0.5988723667492277 }
 ```
 
-The current model predicts one of six genres: Science Fiction, Fantasy, Mystery, Historical novel, Horror, Romance novel. `confidence` is the model's top class probability; it is not calibrated. The prediction is **not** saved. Send it as `predictedGenre`, and the chosen value as `genre`, when creating the book.
+The current model predicts one of six genres: Science Fiction, Fantasy, Mystery, Historical novel, Horror, Romance novel. `confidence` is the model's top class score; it is not calibrated. The prediction endpoint response itself is not saved. When creating or updating the book, send `predictedGenre` and `predictedGenreConfidence` from that response, and send the chosen value as `genre`. Saved scores are included in book responses and displayed to signed-in users in the catalogue and book details.
 
 If the ML service is down, slow (over 3 s) or returns something invalid, the response is **503** with the message `Genre prediction is unavailable right now; please enter the genre manually`. No prediction is invented. The UI should let the admin type the genre.
 
