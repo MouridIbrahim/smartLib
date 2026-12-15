@@ -60,7 +60,8 @@ public class BookController {
 
     /**
      * Suggests a genre from the ML service (ADMIN). 503 when the service is down or slow: the admin
-     * then types the genre manually. The suggestion is not saved; send it as predictedGenre on create.
+     * then types the genre manually. Save the returned genre and confidence with the book to show it
+     * in the catalogue.
      */
     @PostMapping("/predict-genre")
     public GenrePredictionResponse predictGenre(@Valid @RequestBody GenrePredictionRequest request) {

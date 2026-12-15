@@ -2,6 +2,8 @@ package com.smartlib.dto.book;
 
 import com.smartlib.validation.Isbn;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -40,6 +42,10 @@ public record BookRequest(
         @Size(max = 100, message = "Predicted genre must be at most 100 characters")
         String predictedGenre,
 
+        @DecimalMin(value = "0.0", message = "Prediction confidence cannot be less than 0")
+        @DecimalMax(value = "1.0", message = "Prediction confidence cannot exceed 1")
+        Double predictedGenreConfidence,
+
         @NotNull(message = "Total copies is required")
         @PositiveOrZero(message = "Total copies cannot be negative")
         Integer totalCopies,
@@ -51,5 +57,10 @@ public record BookRequest(
     @AssertTrue(message = "Available copies cannot exceed total copies")
     public boolean isAvailableWithinTotal() {
         return availableCopies == null || totalCopies == null || availableCopies <= totalCopies;
+    }
+
+    @AssertTrue(message = "Prediction confidence requires a predicted genre")
+    public boolean isPredictionConfidenceValid() {
+        return predictedGenreConfidence == null || (predictedGenre != null && !predictedGenre.isBlank());
     }
 }

@@ -7,7 +7,7 @@ import type { ApiError, BookRequest } from '../../types'
 
 const initial: BookRequest = {
   title: '', author: '', description: '', isbn: '', publicationYear: undefined,
-  genre: '', predictedGenre: '', totalCopies: 1, availableCopies: 1,
+  genre: '', predictedGenre: '', predictedGenreConfidence: undefined, totalCopies: 1, availableCopies: 1,
 }
 
 export default function BookFormPage() {
@@ -23,16 +23,29 @@ export default function BookFormPage() {
 
   useEffect(() => {
     if (!id) return
-    booksApi.get(Number(id)).then((book) => setForm({
-      title: book.title, author: book.author, description: book.description || '',
-      isbn: book.isbn || '', publicationYear: book.publicationYear,
-      genre: book.genre || '', predictedGenre: book.predictedGenre || '',
-      totalCopies: book.totalCopies, availableCopies: book.availableCopies,
-    })).catch((caught) => setError(caught as ApiError)).finally(() => setLoading(false))
+    booksApi.get(Number(id)).then((book) => {
+      setForm({
+        title: book.title, author: book.author, description: book.description || '',
+        isbn: book.isbn || '', publicationYear: book.publicationYear,
+        genre: book.genre || '', predictedGenre: book.predictedGenre || '',
+        predictedGenreConfidence: book.predictedGenreConfidence,
+        totalCopies: book.totalCopies, availableCopies: book.availableCopies,
+      })
+      if (book.predictedGenre && book.predictedGenreConfidence != null) {
+        setPrediction({ genre: book.predictedGenre, confidence: book.predictedGenreConfidence })
+      }
+    }).catch((caught) => setError(caught as ApiError)).finally(() => setLoading(false))
   }, [id])
 
-  const update = (field: keyof BookRequest, value: string | number | undefined) =>
-    setForm((current) => ({ ...current, [field]: value }))
+  const update = (field: keyof BookRequest, value: string | number | undefined) => {
+    const predictionChanged = field === 'title' || field === 'description'
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+      ...(predictionChanged ? { predictedGenre: '', predictedGenreConfidence: undefined } : {}),
+    }))
+    if (predictionChanged) setPrediction(null)
+  }
 
   const predict = async () => {
     if (!form.title.trim() || !form.description?.trim()) {
@@ -44,7 +57,11 @@ export default function BookFormPage() {
     try {
       const result = await booksApi.predictGenre(form.title, form.description)
       setPrediction({ genre: result.predictedGenre, confidence: result.confidence })
-      setForm((current) => ({ ...current, predictedGenre: result.predictedGenre }))
+      setForm((current) => ({
+        ...current,
+        predictedGenre: result.predictedGenre,
+        predictedGenreConfidence: result.confidence,
+      }))
     } catch (caught) {
       setError(caught as ApiError)
     } finally {

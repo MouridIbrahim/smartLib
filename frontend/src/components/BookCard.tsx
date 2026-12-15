@@ -12,6 +12,12 @@ export default function BookCard({ book }: { book: Book }) {
       <div className="book-card-body">
         <h3>{book.title}</h3>
         <p>{book.author}</p>
+        {book.predictedGenre && book.predictedGenreConfidence != null && (
+          <div className="book-prediction">
+            <span>Model genre: <strong>{book.predictedGenre}</strong></span>
+            <small>{Math.round(book.predictedGenreConfidence * 100)}% confidence (not calibrated)</small>
+          </div>
+        )}
         <div className="book-card-meta">
           <span className={book.available ? 'availability available' : 'availability unavailable'}>
             {book.available ? `${book.availableCopies} available` : 'Unavailable'}

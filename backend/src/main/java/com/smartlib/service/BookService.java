@@ -111,6 +111,7 @@ public class BookService {
         book.setPublicationYear(r.publicationYear());
         book.setGenre(blankToNull(r.genre()));
         book.setPredictedGenre(blankToNull(r.predictedGenre()));
+        book.setPredictedGenreConfidence(r.predictedGenreConfidence());
     }
 
     private static String blankToNull(String value) {
