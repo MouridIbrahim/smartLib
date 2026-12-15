@@ -2,7 +2,7 @@ FROM maven:3.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
-
+# Resolve dependencies in their own layer so source changes don't re-download them.
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 
