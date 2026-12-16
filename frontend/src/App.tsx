@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import CataloguePage from './pages/CataloguePage'
 import BookDetailsPage from './pages/BookDetailsPage'
 import LoansPage from './pages/LoansPage'
+import ProfilePage from './pages/ProfilePage'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminBooksPage from './pages/admin/AdminBooksPage'
 import BookFormPage from './pages/admin/BookFormPage'
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="books/:id" element={<BookDetailsPage />} />
             <Route path="loans" element={<LoansPage />} />
             <Route path="history" element={<LoansPage history />} />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute admin />}>

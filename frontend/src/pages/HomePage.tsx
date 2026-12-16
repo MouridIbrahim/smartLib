@@ -1,4 +1,4 @@
-import { ArrowRight, Search } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Search } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { booksApi } from '../api/booksApi'
@@ -40,24 +40,32 @@ export default function HomePage() {
   return (
     <div className="page home-page">
       <section className="welcome-panel">
-        <div>
-          <p className="eyebrow">Your library</p>
-          <h1>Welcome back, {user?.name.split(' ')[0]}</h1>
-          <p>Discover your next great read from the campus collection.</p>
+        <div className="welcome-copy">
+          <p className="eyebrow">CAMPUS LIBRARY / READER NO. {String(user?.id || 1).padStart(3, '0')}</p>
+          <h1>Good books.<br /><span>New directions.</span></h1>
+          <p>Welcome back, {user?.name.split(' ')[0]}. Find a story, follow a question, or learn something unexpected.</p>
           <form className="search-form hero-search" onSubmit={search}>
             <Search size={20} />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title or author" aria-label="Search books" />
-            <button type="submit">Search</button>
+            <button type="submit">FIND A BOOK <ArrowRight size={16} /></button>
           </form>
         </div>
         <div className="welcome-art" aria-hidden="true">
-          <div className="book-stack"><span /><span /><span /></div>
+          <span className="hero-art-index">SL<br />01</span>
+          <span className="hero-art-circle" />
+          <span className="hero-art-square" />
+          <span className="hero-art-line" />
+          <div className="hero-art-copy"><span>THE NEXT<br />CHAPTER</span><ArrowDownRight size={48} /></div>
+          <span className="hero-art-caption">READ / THINK / REPEAT</span>
         </div>
       </section>
 
       {genres.length > 0 && (
         <section className="section">
-          <div className="section-heading"><h2>Browse by category</h2></div>
+          <div className="section-heading">
+            <div><p className="eyebrow">01 / FIND YOUR SUBJECT</p><h2>Browse the shelves</h2></div>
+            <Link className="text-link" to="/catalogue">ALL CATEGORIES <ArrowRight size={16} /></Link>
+          </div>
           <div className="genre-grid">
             {genres.map((genre) => (
               <Link key={genre} to={`/catalogue?genre=${encodeURIComponent(genre)}`} className="genre-chip">
@@ -70,12 +78,12 @@ export default function HomePage() {
 
       <section className="section">
         <div className="section-heading">
-          <div><p className="eyebrow">Curated for you</p><h2>Featured books</h2></div>
-          <Link className="text-link" to="/catalogue">View all <ArrowRight size={16} /></Link>
+          <div><p className="eyebrow">02 / FROM THE COLLECTION</p><h2>Start somewhere</h2></div>
+          <Link className="text-link" to="/catalogue">EXPLORE ALL BOOKS <ArrowRight size={16} /></Link>
         </div>
         {loading ? <Spinner /> : <ErrorState error={error} onRetry={load} />}
         {!loading && !error && (books.length ? (
-          <div className="book-grid">{books.map((book) => <BookCard key={book.id} book={book} />)}</div>
+          <div className="book-grid">{books.map((book) => <div className="book-grid-item" key={book.id}><BookCard book={book} /></div>)}</div>
         ) : <EmptyState title="No books yet" text="The catalogue is empty. Check back soon." />)}
       </section>
     </div>

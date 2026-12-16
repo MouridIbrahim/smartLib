@@ -1,4 +1,4 @@
-import { BookOpen, Eye, EyeOff } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -48,52 +48,65 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="auth-page">
-      <div className="auth-brand">
-        <div className="brand-mark large"><BookOpen size={24} /></div>
-        <strong>SmartLib</strong>
-      </div>
-      <div className="auth-card">
-        <p className="eyebrow">{isLogin ? 'Welcome back' : 'Create an account'}</p>
-        <h1>{isLogin ? 'Sign in to SmartLib' : 'Join SmartLib'}</h1>
-        {error && <div className="form-error" role="alert">{error}</div>}
-        <form onSubmit={submit} noValidate>
-          {!isLogin && (
+      <section className="auth-manifesto">
+        <Link className="auth-brand" to="/">
+          <span className="brand-mark large"><BookOpen size={24} /></span>
+          <strong>SMART<span>LIB</span></strong>
+        </Link>
+        <div className="auth-manifesto-copy">
+          <p className="eyebrow">A LIBRARY FOR THE CURIOUS</p>
+          <h2>Follow<br />the <span>footnotes.</span></h2>
+          <p>Discover the next idea worth staying up for.</p>
+        </div>
+        <span className="auth-manifesto-stamp">READ<br />WIDELY<br /><ArrowUpRight size={32} /></span>
+        <div className="auth-footer-mark">SMARTLIB / CAMPUS LIBRARY SYSTEM</div>
+      </section>
+      <div className="auth-form-side">
+        <div className="auth-mobile-brand"><BookOpen size={21} /> SMARTLIB</div>
+        <div className="auth-card">
+          <p className="eyebrow">{isLogin ? 'MEMBER ACCESS / 01' : 'NEW READER / 02'}</p>
+          <h1>{isLogin ? 'Good to have you back.' : 'Make room for ideas.'}</h1>
+          <p className="auth-intro">{isLogin ? 'Sign in to pick up where you left off.' : 'Create your reader account to explore the collection.'}</p>
+          {error && <div className="form-error" role="alert">{error}</div>}
+          <form onSubmit={submit} noValidate>
+            {!isLogin && (
+              <label>
+                Full name
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Morgan" />
+                {fieldErrors.name && <small className="field-error">{fieldErrors.name}</small>}
+              </label>
+            )}
             <label>
-              Full name
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Morgan" />
-              {fieldErrors.name && <small className="field-error">{fieldErrors.name}</small>}
+              Email address
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+              {fieldErrors.email && <small className="field-error">{fieldErrors.email}</small>}
             </label>
-          )}
-          <label>
-            Email address
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-            {fieldErrors.email && <small className="field-error">{fieldErrors.email}</small>}
-          </label>
-          <label>
-            Password
-            <div className="password-input">
-              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" />
-              <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-            {fieldErrors.password && <small className="field-error">{fieldErrors.password}</small>}
-          </label>
-          {!isLogin && (
             <label>
-              Confirm password
-              <input type={showPassword ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter password" />
-              {fieldErrors.confirm && <small className="field-error">{fieldErrors.confirm}</small>}
+              Password
+              <div className="password-input">
+                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" autoComplete={isLogin ? 'current-password' : 'new-password'} />
+                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {fieldErrors.password && <small className="field-error">{fieldErrors.password}</small>}
             </label>
-          )}
-          <button className="primary-button full" type="submit" disabled={submitting}>
-            {submitting ? 'Please wait...' : isLogin ? 'Sign in' : 'Create account'}
-          </button>
-        </form>
-        <p className="auth-switch">
-          {isLogin ? 'New to SmartLib?' : 'Already have an account?'}
-          <Link to={isLogin ? '/register' : '/login'}>{isLogin ? 'Create an account' : 'Sign in'}</Link>
-        </p>
+            {!isLogin && (
+              <label>
+                Confirm password
+                <input type={showPassword ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter password" autoComplete="new-password" />
+                {fieldErrors.confirm && <small className="field-error">{fieldErrors.confirm}</small>}
+              </label>
+            )}
+            <button className="primary-button full" type="submit" aria-label={isLogin ? 'Sign in' : 'Create account'} disabled={submitting}>
+              {submitting ? 'PLEASE WAIT...' : isLogin ? 'SIGN IN TO SMARTLIB' : 'CREATE READER ACCOUNT'} <ArrowUpRight size={17} />
+            </button>
+          </form>
+          <p className="auth-switch">
+            {isLogin ? 'New to SmartLib?' : 'Already have an account?'}
+            <Link to={isLogin ? '/register' : '/login'}>{isLogin ? 'Create an account' : 'Sign in'}</Link>
+          </p>
+        </div>
       </div>
     </div>
   )

@@ -24,7 +24,8 @@ public class JwtService {
     private final SecurityProperties properties;
 
     public JwtService(SecurityProperties properties) {
-        byte[] secret = Decoders.BASE64.decode(properties.jwtSecret());
+        byte[] secret = Decoders.BASE64.decode(
+                properties.jwtSecret().replace('-', '+').replace('_', '/'));
         if (secret.length < 32) {
             throw new IllegalStateException("JWT_SECRET must be a base64 value of at least 32 bytes");
         }

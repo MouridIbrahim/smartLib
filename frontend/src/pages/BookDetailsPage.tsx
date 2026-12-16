@@ -1,9 +1,9 @@
-import { ArrowLeft, CalendarDays, Library, Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowLeft, CalendarDays, Sparkles } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { booksApi } from '../api/booksApi'
 import { loansApi } from '../api/loansApi'
-import { ErrorState, Spinner, StatusBadge } from '../components/UI'
+import { BookCover, ErrorState, Spinner, StatusBadge } from '../components/UI'
 import type { ApiError, Book } from '../types'
 
 export default function BookDetailsPage() {
@@ -14,13 +14,13 @@ export default function BookDetailsPage() {
   const [error, setError] = useState<ApiError | null>(null)
   const [success, setSuccess] = useState('')
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try { setBook(await booksApi.get(Number(id))) } catch (caught) { setError(caught as ApiError) } finally { setLoading(false) }
-  }
+  }, [id])
 
-  useEffect(() => { void load() }, [id])
+  useEffect(() => { void load() }, [load])
 
   const borrow = async () => {
     if (!book) return
@@ -44,26 +44,26 @@ export default function BookDetailsPage() {
       {error && <ErrorState error={error} />}
       {success && <div className="success-state" role="status">{success}</div>}
       <article className="book-details">
-        <div className="detail-cover"><Library size={74} /><span>{book.genre || 'General'}</span></div>
+        <div className="detail-cover-wrap"><BookCover title={book.title} author={book.author} genre={book.genre} isbn={book.isbn} id={book.id} size="detail" /><span className="cover-caption">SMARTLIB COLLECTION / {String(book.id).padStart(4, '0')}</span></div>
         <div className="detail-body">
-          <p className="eyebrow">{book.genre || 'Unclassified'}</p>
+          <p className="eyebrow">BOOK FILE / {book.genre || 'UNCLASSIFIED'}</p>
           <h1>{book.title}</h1>
           <p className="detail-author">by {book.author}</p>
           <div className="detail-info">
-            <div><small>Availability</small><strong>{book.availableCopies} of {book.totalCopies} copies</strong></div>
-            {book.publicationYear && <div><small>Published</small><strong>{book.publicationYear}</strong></div>}
+            <div><small>ON THE SHELF</small><strong>{book.availableCopies} / {book.totalCopies}</strong></div>
+            {book.publicationYear && <div><small>EDITION YEAR</small><strong>{book.publicationYear}</strong></div>}
             {book.isbn && <div><small>ISBN</small><strong>{book.isbn}</strong></div>}
           </div>
           {book.predictedGenre && book.predictedGenreConfidence != null && (
             <div className="prediction-result">
               <Sparkles size={18} />
               <span>
-                <strong>Model prediction: {book.predictedGenre}</strong>
-                <small>{Math.round(book.predictedGenreConfidence * 100)}% confidence (not calibrated)</small>
+                <strong>AI genre suggestion: {book.predictedGenre}</strong>
+                <small>Based on the title and description. Model confidence: {Math.round(book.predictedGenreConfidence * 100)}% (not a calibrated probability). This is a genre suggestion, not a reading recommendation.</small>
               </span>
             </div>
           )}
-          <p className="description">{book.description || 'No description has been added for this book.'}</p>
+          <div className="description-block"><p className="eyebrow">ABOUT THIS BOOK</p><p className="description">{book.description || 'No description has been added for this book.'}</p></div>
           <div className="detail-actions">
             <StatusBadge status={book.available ? 'Available' : 'Unavailable'} />
             <button className="primary-button" onClick={borrow} disabled={!book.available || borrowing}>

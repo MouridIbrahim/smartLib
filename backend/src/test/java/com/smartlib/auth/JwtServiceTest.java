@@ -7,6 +7,8 @@ import com.smartlib.security.UserPrincipal;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.Base64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,6 +25,16 @@ class JwtServiceTest {
         assertThat(claims.userId()).isEqualTo(7L);
         assertThat(claims.email()).isEqualTo("admin@example.com");
         assertThat(claims.role()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    void acceptsUrlSafeBase64Secret() {
+        byte[] key = new byte[48];
+        Arrays.fill(key, (byte) 0xff);
+        String urlSafeSecret = Base64.getUrlEncoder().withoutPadding().encodeToString(key);
+        JwtService service = new JwtService(new SecurityProperties(urlSafeSecret, Duration.ofHours(1)));
+
+        assertThat(service.parse(service.issue(admin).token())).isPresent();
     }
 
     @Test

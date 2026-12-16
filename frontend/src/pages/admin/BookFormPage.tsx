@@ -2,7 +2,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { booksApi } from '../../api/booksApi'
-import { ErrorState, Spinner } from '../../components/UI'
+import { ErrorState, PageHeader, Spinner } from '../../components/UI'
 import type { ApiError, BookRequest } from '../../types'
 
 const initial: BookRequest = {
@@ -97,29 +97,37 @@ export default function BookFormPage() {
   return (
     <div className="page">
       <Link className="back-link" to="/admin/books"><ArrowLeft size={16} /> Back to book management</Link>
-      <div className="page-heading"><div><p className="eyebrow">{editing ? 'Edit catalogue item' : 'New catalogue item'}</p><h1>{editing ? 'Edit book' : 'Add a book'}</h1></div></div>
+      <PageHeader eyebrow={editing ? 'COLLECTION / EDIT RECORD' : 'COLLECTION / NEW RECORD'} title={editing ? 'Edit catalogue entry' : 'Add a new book'} description="Complete the book record; required fields are marked with an asterisk." number="02" />
       <ErrorState error={error} />
       <form className="form-card" onSubmit={submit}>
+        <div className="form-section-heading"><span>01</span><div><p className="eyebrow">BIBLIOGRAPHIC RECORD</p><h2>Book details</h2></div></div>
         <div className="form-grid">
-          <label className="span-2">Title *<input required maxLength={255} value={form.title} onChange={(e) => update('title', e.target.value)} /></label>
-          <label>Author *<input required maxLength={255} value={form.author} onChange={(e) => update('author', e.target.value)} /></label>
+          <label className="span-2">TITLE *<input required maxLength={255} value={form.title} onChange={(e) => update('title', e.target.value)} placeholder="Title of the book" /></label>
+          <label>AUTHOR *<input required maxLength={255} value={form.author} onChange={(e) => update('author', e.target.value)} placeholder="Author name" /></label>
           <label>ISBN<input value={form.isbn || ''} onChange={(e) => update('isbn', e.target.value)} placeholder="978-..." /></label>
-          <label>Publication year<input type="number" min="0" max="2100" value={form.publicationYear ?? ''} onChange={(e) => update('publicationYear', e.target.value ? Number(e.target.value) : undefined)} /></label>
-          <label>Total copies *<input type="number" required min="0" value={form.totalCopies} onChange={(e) => update('totalCopies', Number(e.target.value))} /></label>
-          <label className="span-2">Description<textarea rows={6} maxLength={100000} value={form.description || ''} onChange={(e) => update('description', e.target.value)} /></label>
-          <label>Genre<input maxLength={100} value={form.genre || ''} onChange={(e) => update('genre', e.target.value)} placeholder="Enter or predict a genre" /></label>
-          <label>Predicted genre<input readOnly maxLength={100} value={form.predictedGenre || ''} placeholder="No prediction yet" /></label>
+          <label>PUBLICATION YEAR<input type="number" min="0" max="2100" value={form.publicationYear ?? ''} onChange={(e) => update('publicationYear', e.target.value ? Number(e.target.value) : undefined)} /></label>
+          <label>TOTAL COPIES *<input type="number" required min="0" value={form.totalCopies} onChange={(e) => update('totalCopies', Number(e.target.value))} /></label>
+          <label className="span-2">DESCRIPTION<textarea rows={6} maxLength={100000} value={form.description || ''} onChange={(e) => update('description', e.target.value)} placeholder="What should a reader know about this book?" /></label>
         </div>
-        {prediction && (
-          <div className="prediction-result">
-            <Sparkles size={18} />
-            <span><strong>{prediction.genre}</strong><small>{Math.round(prediction.confidence * 100)}% model confidence</small></span>
-            <button type="button" className="secondary-button" onClick={() => update('genre', prediction.genre)}>Use prediction</button>
+        <div className="genre-section">
+          <div className="form-section-heading"><span>02</span><div><p className="eyebrow">SMARTLIB CLASSIFIER</p><h2>Genre & prediction</h2></div></div>
+          <div className="form-grid">
+            <label>FINAL GENRE<input maxLength={100} value={form.genre || ''} onChange={(e) => update('genre', e.target.value)} placeholder="Enter a genre or use the model" /></label>
+            <label>MODEL SUGGESTION<input readOnly maxLength={100} value={form.predictedGenre || ''} placeholder="Run the genre classifier" /></label>
           </div>
-        )}
+          <div className="prediction-panel">
+            <div className="prediction-panel-mark"><Sparkles size={20} /></div>
+            <div className="prediction-panel-copy">
+              <p className="eyebrow">MODEL-GENERATED GENRE SUGGESTION</p>
+              <strong>{prediction ? `Suggested genre: ${prediction.genre}` : 'No prediction yet'}</strong>
+              <small>{prediction ? `Based on the title and description. Confidence: ${Math.round(prediction.confidence * 100)}% (not a calibrated probability). Review before saving.` : 'Enter a title and description, then select “Predict genre”. Review the suggestion before saving.'}</small>
+            </div>
+            {prediction && <button type="button" className="secondary-button" onClick={() => update('genre', prediction.genre)}>USE SUGGESTION</button>}
+          </div>
+        </div>
         <div className="form-actions">
-          <button type="button" className="secondary-button" onClick={predict} disabled={predicting}><Sparkles size={17} />{predicting ? 'Predicting...' : 'Predict genre'}</button>
-          <button type="submit" className="primary-button" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Create book'}</button>
+          <button type="button" className="secondary-button" onClick={predict} disabled={predicting}><Sparkles size={17} />{predicting ? 'ANALYZING...' : 'PREDICT GENRE'}</button>
+          <button type="submit" className="primary-button" disabled={saving}>{saving ? 'SAVING...' : editing ? 'SAVE CHANGES' : 'ADD TO CATALOGUE'}</button>
         </div>
       </form>
     </div>
